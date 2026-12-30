@@ -1152,17 +1152,15 @@ const App = () => {
 		defaultValue: defaultTodoGroups,
 	});
 	/**
-	 * ToDo のグループを変えたら、移動先と元に戻すボタンを出す。移動先で古い ToDo として畳まれて見失わないよう、移動先を開く
+	 * ToDo のグループを変えたら、移動先と元に戻すボタンを出す（移動先で古い ToDo として畳まれても一覧は開かない）
 	 * @param {Todo} todo
 	 * @param {string} [prevGroup]
 	 */
 	const onTodoGroupChanged = (todo, prevGroup) => {
-		// 一覧と同じく、グループ一覧にない名前は「(グループなし)」として扱う（開く一覧のキーはグループなしなら undefined）
+		// 一覧と同じく、グループ一覧にない名前は「(グループなし)」として扱う（グループなしは undefined）
 		const listKeyOf = group => todoGroups.includes(group) ? group : undefined;
 		const nameOf = group => group ?? groupNothingName;
-		const expand = listKey => setExpandedTodoLists(lists => new Set(lists).add(listKey));
 		const [from, to] = [listKeyOf(prevGroup), todo.group];
-		expand(to);
 		setUndoable({
 			message: `「${todo.type}(${todo.title || todo.memo || '-'})」を「${nameOf(from)}」から「${nameOf(to)}」へ移動しました`,
 			undo: () => {
@@ -1170,7 +1168,6 @@ const App = () => {
 				// FIXME: mutableをやめる
 				todo.group = prevGroup;
 				saveTodo();
-				expand(from);
 			},
 			// 移動元のグループの削除・名前変更や、ToDo の削除・移動のし直しのあとは戻さない
 			isValid: ({todos, todoGroups}) => todos.includes(todo) && todo.group === to && (from === undefined || todoGroups.includes(from)),

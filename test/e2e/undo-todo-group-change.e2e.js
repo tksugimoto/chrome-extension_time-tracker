@@ -1,5 +1,5 @@
 // ToDo のグループを変えたら、何をどこへ移したかを画面の下に出し、元に戻せることを確かめる
-//   - 移動先で古い ToDo として畳まれる ToDo も、移動先の一覧を開いて見えるようにする
+//   - 移動先で古い ToDo として畳まれるときも、移動先の一覧は開かない（帯の文で移動先がわかる）
 //   - 「元に戻す」で元のグループへ戻し、「×」では戻さずに閉じる
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
@@ -55,12 +55,13 @@ test('ToDo のグループの変更を元に戻せる', async () => {
 	assert.equal(await bar.count(), 0);
 	assert.equal(await shownUnder(), 'A');
 
-	// A → B: 移動先が畳まれていても開いて見せる
+	// A → B: 移動先で畳まれても開かない
 	await selectGroup(groupSelect, 'B');
 	await bar.waitFor();
 	assert.equal(await message.innerText(), '「開発(移す)」を「A」から「B」へ移動しました');
 	assert.equal(await storedGroup(), 'B');
-	assert.equal(await shownUnder(), 'B');
+	assert.equal(await shownUnder(), null);
+	assert.equal(await page.getByRole('button', {name: '古いToDoを表示（1件）'}).count(), 1);
 
 	// 元に戻す
 	await bar.getByRole('button', {name: '元に戻す'}).click();
